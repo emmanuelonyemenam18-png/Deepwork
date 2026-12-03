@@ -268,8 +268,8 @@ wss.on('connection', ws => {
   ws.on('error', err => console.warn('WS error', err.message));
 });
 
-server.listen(PORT, () => {
-  console.log(`\n🚀 DeepWork running at http://localhost:${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 DeepWork running on port ${PORT}`);
   console.log(`   REST  → /api/state  /api/files  /api/folders  /api/messages`);
   console.log(`   WS    → ws://localhost:${PORT}/ws`);
   console.log(`   Files → public/uploads/`);
