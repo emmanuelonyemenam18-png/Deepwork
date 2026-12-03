@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="theme-color" content="#171a21">
+<link rel="manifest" href="/manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DeepWork — Files & Messages</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --txt:#e8eaed; --muted:#9aa3b2; --accent:#4f8cff; --accent2:#7c5cff;
+    --ok:#2ecc71; --danger:#e74c3c; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+    background:var(--bg); color:var(--txt); overflow:hidden;
+  }
+  button,input,textarea,select{font-family:inherit}
+
+  #app{display:grid;grid-template-columns:260px 1fr;height:100vh;height:100dvh}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    background:var(--panel);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;padding:16px;gap:8px;overflow:hidden;
+  }
+  .logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .logo .mark{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-weight:800;font-size:18px;
+  }
+  .logo h1{font-size:18px;letter-spacing:.3px}
+  .logo small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+
+  .nav-btn{
+    display:flex;align-items:center;gap:12px;padding:11px 13px;
+    border-radius:10px;cursor:pointer;font-size:14px;color:var(--muted);
+    border:1px solid transparent;transition:.15s;user-select:none;
+  }
+  .nav-btn:hover{background:var(--panel2);color:var(--txt)}
+  .nav-btn.active{
+    background:rgba(79,140,255,.14);color:var(--accent);
+    border-color:rgba(79,140,255,.3);
+  }
+  .nav-btn .ico{font-size:17px;width:22px;text-align:center}
+  .nav-btn .label{flex:1;text-align:left}
+  .badge{
+    background:var(--danger);color:#fff;font-size:10px;
+    padding:2px 6px;border-radius:10px;font-weight:700;
+  }
+  .sidebar .spacer{flex:1}
+  .conn{
+    background:var(--panel2);border-radius:10px;padding:9px 12px;
+    font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;
+  }
+  .conn .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);flex-shrink:0}
+  .conn.online .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+  /* ---------- MAIN ---------- */
+  .main{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .topbar{
+    height:64px;border-bottom:1px solid var(--line);display:flex;
+    align-items:center;gap:10px;padding:0 16px;background:var(--panel);flex-shrink:0;
+  }
+  .topbar input[type=text]{
+    flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);padding:9px 14px;border-radius:10px;font-size:13px;outline:none;
+  }
+  .topbar input[type=text]:focus{border-color:var(--accent)}
+
+  .btn{
+    background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    padding:9px 14px;border-radius:10px;cursor:pointer;font-size:13px;
+    display:inline-flex;align-items:center;gap:7px;transition:.15s;
+    white-space:nowrap;flex-shrink:0;
+  }
+  .btn:hover{background:#252a35;border-color:#3a4150}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;font-weight:600;
+  }
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.danger{color:var(--danger);border-color:rgba(231,76,60,.35)}
+
+  .view{flex:1;overflow:auto;padding:22px;display:none;-webkit-overflow-scrolling:touch}
+  .view.active{display:block}
+  .view#view-chat{padding:0}
+
+  /* ---------- FILES ---------- */
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;gap:6px;flex-wrap:wrap}
+  .crumbs b{color:var(--txt);cursor:pointer}
+  .crumbs b:hover{color:var(--accent)}
+  .crumbs span{opacity:.5}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;cursor:pointer;transition:.15s;position:relative;overflow:hidden;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .card .thumb{
+    height:76px;border-radius:10px;background:var(--panel2);
+    display:grid;place-items:center;font-size:34px;margin-bottom:10px;overflow:hidden;
+  }
+  .card .thumb img{width:100%;height:100%;object-fit:cover}
+  .card .name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .card .del{
+    position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:7px;
+    background:rgba(0,0,0,.6);display:none;place-items:center;font-size:12px;
+  }
+  .card:hover .del,.card:active .del{display:grid}
+  .card .del:hover{background:var(--danger)}
+
+  .empty{text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty .big{font-size:54px;margin-bottom:14px;opacity:.5}
+
+  /* ---------- CHAT ---------- */
+  .chat-layout{display:grid;grid-template-columns:290px 1fr;height:100%}
+  .contacts{border-right:1px solid var(--line);overflow:auto}
+  .contact{
+    display:flex;gap:12px;padding:14px 16px;cursor:pointer;align-items:center;
+    border-bottom:1px solid rgba(255,255,255,.04);transition:.12s;
+  }
+  .contact:hover{background:var(--panel2)}
+  .contact.active{background:rgba(79,140,255,.12);border-left:3px solid var(--accent)}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+    font-weight:700;font-size:15px;flex-shrink:0;color:#fff;
+  }
+  .contact .info{min-width:0;flex:1}
+  .contact .info .n{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+  .contact .info .n small{color:var(--muted);font-size:10px;font-weight:400;flex-shrink:0}
+  .contact .info .p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .contact .unread{
+    background:var(--accent);color:#fff;font-size:10px;font-weight:700;
+    border-radius:10px;padding:1px 7px;flex-shrink:0;
+  }
+
+  .chat{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .chat-head{
+    padding:16px 22px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:12px;background:var(--panel);flex-shrink:0;
+  }
+  .chat-head h3{font-size:15px}
+  .chat-head p{font-size:12px;color:var(--ok);margin-top:1px}
+
+  .msgs{
+    flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .msg{max-width:72%;display:flex;gap:9px;align-items:flex-end}
+  .msg .bubble{
+    padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.45;
+    background:var(--panel2);border:1px solid var(--line);word-break:break-word;
+  }
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg.me .bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none}
+  .msg .time{font-size:10px;color:var(--muted);margin-top:4px}
+  .msg .file-chip{
+    display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);
+    padding:8px 11px;border-radius:10px;margin-top:6px;font-size:12px;
+  }
+  .msg .file-chip a{color:inherit;text-decoration:underline}
+
+  .composer{
+    border-top:1px solid var(--line);padding:14px 18px;display:flex;gap:10px;
+    background:var(--panel);align-items:flex-end;flex-shrink:0;
+  }
+  .composer textarea{
+    flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;resize:none;outline:none;
+    max-height:120px;min-height:44px;line-height:1.4;
+  }
+  .composer textarea:focus{border-color:var(--accent)}
+
+  /* ---------- MODAL ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;
+    place-items:center;z-index:99;padding:20px;
+  }
+  .modal-bg.show{display:grid}
+  .modal{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    width:100%;max-width:620px;padding:26px;max-height:85vh;overflow:auto;
+  }
+  .modal h2{font-size:18px;margin-bottom:16px;word-break:break-word}
+  .modal label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+  .modal input[type=text],.modal select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);padding:10px 13px;border-radius:10px;font-size:13.5px;outline:none;
+  }
+  .modal input[type=text]:focus,.modal select:focus{border-color:var(--accent)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+  .preview-box{
+    background:#000;border-radius:12px;display:grid;place-items:center;
+    min-height:220px;overflow:hidden;margin-bottom:10px;
+  }
+  .preview-box img,.preview-box video{max-width:100%;max-height:380px}
+  .preview-box iframe{width:100%;height:420px;border:none;background:#fff}
+  .preview-box pre{
+    width:100%;max-height:420px;overflow:auto;padding:16px;
+    font-size:12px;color:#b9d5ff;text-align:left;
+  }
+
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#2f3542;border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:#3d4454}
+
+  /* ---------- MOBILE ---------- */
+  @media (max-width:820px){
+    #app{grid-template-columns:64px 1fr}
+    .logo h1,.logo small,.nav-btn .label,.conn span:not(.dot){display:none}
+    .nav-btn{justify-content:center;padding:12px}
+    .chat-layout{grid-template-columns:1fr}
+    .contacts{display:none}
+    .contacts.mobile-show{display:block;position:absolute;inset:0;background:var(--bg);z-index:5}
+    .view{padding:14px}
+    .topbar{padding:0 10px;gap:6px}
+    .topbar input[type=text]{padding:8px 10px;font-size:12px}
+    .btn{padding:8px 10px;font-size:12px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+    .modal{padding:18px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="mark">D</div>
+      <div><h1>DeepWork</h1><small>Files &amp; Messages</small></div>
+    </div>
+
+    <div class="nav-btn active" data-view="files">
+      <span class="ico">📁</span><span class="label">Files</span>
+    </div>
+    <div class="nav-btn" data-view="chat">
+      <span class="ico">💬</span><span class="label">Messages</span>
+      <span class="badge" id="navBadge" style="display:none">0</span>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="conn" id="conn"><span class="dot"></span><span>connecting…</span></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <input type="text" id="searchInput" placeholder="Search files and messages…">
+      <button class="btn" id="newFolderBtn">＋ Folder</button>
+      <button class="btn primary" id="uploadBtn">⬆ Upload</button>
+      <input type="file" id="filePicker" multiple hidden>
+    </div>
+
+    <section class="view active" id="view-files">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="grid" id="fileGrid"></div>
+      <div class="empty" id="emptyFiles" style="display:none">
+        <div class="big">📂</div>
+        <div>This folder is empty</div>
+        <div style="font-size:12px;margin-top:6px">Upload a file or create a folder</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-chat">
+      <div class="chat-layout">
+        <div class="contacts" id="contactList"></div>
+        <div class="chat">
+          <div class="chat-head">
+            <div class="avatar" id="chatAvatar" style="background:#4f8cff">?</div>
+            <div>
+              <h3 id="chatName">Select a conversation</h3>
+              <p id="chatStatus">online</p>
+            </div>
+          </div>
+          <div class="msgs" id="msgList">
+            <div class="empty"><div class="big">💬</div><div>Pick a contact to start chatting</div></div>
+          </div>
+          <div class="composer">
+            <button class="btn" id="attachBtn" title="Attach file">📎</button>
+            <textarea id="msgInput" rows="1" placeholder="Type a message…"></textarea>
+            <button class="btn primary" id="sendBtn">Send ➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalContent"></div></div>
+
+<script>
+'use strict';
+
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let STATE = { files: [], folders: [{id:'root',name:'Home',parent:null}], messages: [], contacts: [] };
+let currentFolder  = 'root';
+let currentContact = null;
+let unread         = {};
+
+const fileGrid    = $('#fileGrid'),   emptyFiles = $('#emptyFiles'), crumbs = $('#crumbs');
+const contactList = $('#contactList'), msgList    = $('#msgList');
+const chatName    = $('#chatName'),   chatAvatar = $('#chatAvatar'), chatStatus = $('#chatStatus');
+const msgInput    = $('#msgInput');
+const modalBg     = $('#modalBg'),    modalContent = $('#modalContent');
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtSize(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+function timeAgo(ts){ const d=Date.now()-ts; if(d<60000)return'now'; if(d<3600000)return Math.floor(d/60000)+'m'; if(d<86400000)return Math.floor(d/3600000)+'h'; return Math.floor(d/86400000)+'d'; }
+function fileIcon(f){ const t=(f.type||'').toLowerCase(), n=(f.name||'').toLowerCase(); if(t.startsWith('image/'))return'🖼️'; if(t.startsWith('video/'))return'🎬'; if(t.startsWith('audio/'))return'🎵'; if(t.includes('pdf')||n.endsWith('.pdf'))return'📕'; if(n.endsWith('.docx')||n.endsWith('.doc'))return'📘'; if(n.endsWith('.txt')||n.endsWith('.md'))return'📄'; return'📄'; }
+
+/* ---------- API ---------- */
+async function api(path, opts={}) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text().catch(()=>res.statusText));
+  return res.json();
+}
+
+/* ---------- WebSocket ---------- */
+let ws, wsRetry = 0;
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen = () => { wsRetry=0; $('#conn').classList.add('online'); $('#conn').lastElementChild.textContent='connected'; };
+  ws.onclose = () => { $('#conn').classList.remove('online'); $('#conn').lastElementChild.textContent='reconnecting…'; setTimeout(connectWS, Math.min(1000*2**wsRetry++,8000)); };
+  ws.onmessage = e => {
+    let evt; try { evt = JSON.parse(e.data); } catch { return; }
+    if (evt.type === 'hello') {
+      STATE.files = evt.files||[]; STATE.folders = evt.folders||[{id:'root',name:'Home',parent:null}];
+      STATE.messages = evt.messages||[]; STATE.contacts = evt.contacts||[];
+      if (!currentContact && STATE.contacts.length) currentContact = STATE.contacts[0].id;
+      renderFiles(); renderContacts(); renderMessages();
+    }
+    if (evt.type === 'files:update')   { STATE.files = evt.files; renderFiles(); }
+    if (evt.type === 'folders:update') { STATE.folders = evt.folders; renderFiles(); }
+    if (evt.type === 'contacts:update'){ STATE.contacts = evt.contacts; renderContacts(); }
+    if (evt.type === 'message:new') {
+      STATE.messages.push(evt.msg);
+      if (evt.msg.contactId === currentContact) renderMessages();
+      else unread[evt.msg.contactId] = (unread[evt.msg.contactId]||0)+1;
+      renderContacts();
+    }
+  };
+}
+
+/* =========================================================
+   FILES (unchanged from previous version)
+   ========================================================= */
+const getFolder = id => STATE.folders.find(f=>f.id===id);
+const childrenFolders = id => STATE.folders.filter(f=>f.parent===id);
+const filesIn = id => STATE.files.filter(f=>f.folderId===id);
+
+function renderCrumbs() {
+  const path=[]; let cur=getFolder(currentFolder);
+  while(cur){ path.unshift(cur); cur = cur.parent?getFolder(cur.parent):null; }
+  crumbs.innerHTML = path.map((f,i)=>`<b data-id="${f.id}">${esc(f.name)}</b>${i<path.length-1?'<span>/</span>':''}`).join(' ');
+  crumbs.querySelectorAll('b').forEach(b=>b.onclick=()=>{ currentFolder=b.dataset.id; renderFiles(); });
+}
+
+function renderFiles() {
+  renderCrumbs();
+  const q = $('#searchInput').value.trim().toLowerCase();
+  let folders = childrenFolders(currentFolder), files = filesIn(currentFolder);
+  if(q){ folders = STATE.folders.filter(f=>f.id!=='root'&&f.name.toLowerCase().includes(q)); files = STATE.files.filter(f=>f.name.toLowerCase().includes(q)); }
+  fileGrid.innerHTML='';
+  folders.forEach(f=>{
+    const el=document.createElement('div'); el.className='card';
+    el.innerHTML=`<div class="thumb">📁</div><div class="name">${esc(f.name)}</div><div class="meta">Folder</div><div class="del">🗑</div>`;
+    el.onclick=e=>{ if(e.target.classList.contains('del')){ deleteFolder(f.id); return; } currentFolder=f.id; renderFiles(); };
+    fileGrid.appendChild(el);
+  });
+  files.forEach(f=>{
+    const el=document.createElement('div'); el.className='card';
+    const thumb=(f.type||'').startsWith('image/')?`<img src="${f.url}">`:fileIcon(f);
+    el.innerHTML=`<div class="thumb">${thumb}</div><div class="name">${esc(f.name)}</div><div class="meta">${fmtSize(f.size)}</div><div class="del">🗑</div>`;
+    el.onclick=e=>{ if(e.target.classList.contains('del')){ deleteFile(f.id); return; } openPreview(f); };
+    fileGrid.appendChild(el);
+  });
+  emptyFiles.style.display=(folders.length+files.length===0)?'block':'none';
+}
+
+async function deleteFile(id){ if(!confirm('Delete this file?'))return; try{ await api('/api/files/'+id,{method:'DELETE'}); }catch(e){ alert(e.message); } }
+async function deleteFolder(id){ if(!confirm('Delete folder and contents?'))return; try{ await api('/api/folders/'+id,{method:'DELETE'}); }catch(e){ alert(e.message); } }
+
+$('#newFolderBtn').onclick = async ()=>{ const name=prompt('Folder name:'); if(!name||!name.trim())return; try{ await api('/api/folders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.trim(),parent:currentFolder})}); }catch(e){ alert(e.message); } };
+$('#uploadBtn').onclick = ()=> $('#filePicker').click();
+$('#filePicker').onchange = async e => { for(const file of [...e.target.files]){ const fd=new FormData(); fd.append('file',file); fd.append('folderId',currentFolder); try{ await fetch('/api/files',{method:'POST',body:fd}); }catch(err){ console.warn(err); } } e.target.value=''; };
+
+function openPreview(f) {
+  const t=f.type||''; let body='';
+  if(t.startsWith('image/')) body=`<img src="${f.url}">`;
+  else if(t.startsWith('video/')) body=`<video src="${f.url}" controls></video>`;
+  else if(t.startsWith('audio/')) body=`<audio src="${f.url}" controls style="width:90%"></audio>`;
+  else if(t.includes('pdf')||f.name.toLowerCase().endsWith('.pdf')) body=`<iframe src="${f.url}"></iframe>`;
+  else body=`<div style="padding:30px;text-align:center;color:var(--muted)"><div style="font-size:46px">${fileIcon(f)}</div><div style="margin-top:10px">No preview</div><a href="${f.url}" download="${esc(f.name)}" style="color:var(--accent);display:inline-block;margin-top:12px">Download</a></div>`;
+  modalContent.innerHTML=`<h2>${fileIcon(f)} ${esc(f.name)}</h2><div class="preview-box">${body}</div><div style="font-size:12px;color:var(--muted)">${fmtSize(f.size)}</div><div class="modal-actions"><button class="btn" id="renameBtn">Rename</button><button class="btn danger" id="deleteBtn">Delete</button><button class="btn" id="sendChatBtn">Send in chat</button><button class="btn primary" id="closeBtn">Close</button></div>`;
+  modalBg.classList.add('show');
+  $('#closeBtn').onclick=()=>modalBg.classList.remove('show');
+  $('#deleteBtn').onclick=async()=>{ modalBg.classList.remove('show'); await deleteFile(f.id); };
+  $('#sendChatBtn').onclick=()=>{ modalBg.classList.remove('show'); switchView('chat'); if(currentContact) sendMessage(`📎 ${f.name}`,{name:f.name,size:f.size,type:f.type,url:f.url}); };
+  $('#renameBtn').onclick=async()=>{ const n=prompt('New name:',f.name); if(!n||!n.trim())return; try{ await api('/api/files/'+f.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.trim()})}); modalBg.classList.remove('show'); }catch(e){ alert(e.message); } };
+}
+
+/* =========================================================
+   CONTACTS (phone-book style) — NEW
+   ========================================================= */
+function renderContacts() {
+  const q = $('#searchInput').value.trim().toLowerCase();
+  contactList.innerHTML='';
+  let list = STATE.contacts;
+  if(q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+
+  if (!list.length) {
+    contactList.innerHTML = `<div style="padding:30px 16px;text-align:center;color:var(--muted);font-size:13px">No contacts yet.<br>Tap <b>＋ Contact</b> in the top bar.</div>`;
+    updateBadge();
+    return;
+  }
+
+  list.forEach(c => {
+    const msgs = STATE.messages.filter(m => m.contactId === c.id);
+    const last = msgs[msgs.length-1];
+    const u = unread[c.id]||0;
+    const el = document.createElement('div');
+    el.className = 'contact' + (currentContact===c.id?' active':'');
+    el.innerHTML = `
+      <div class="avatar" style="background:${c.color}">${c.name[0].toUpperCase()}</div>
+      <div class="info">
+        <div class="n">${esc(c.name)}<small>${last?timeAgo(last.ts):''}</small></div>
+        <div class="p">${esc(c.phone)}${last?' · '+esc(last.text.slice(0,20)):''}</div>
+      </div>
+      ${u?`<span class="unread">${u}</span>`:''}`;
+    el.onclick = () => { currentContact=c.id; unread[c.id]=0; renderContacts(); renderMessages(); setChatHead(c); };
+    contactList.appendChild(el);
+  });
+  updateBadge();
+}
+
+function setChatHead(c) {
+  if (!c) { chatName.textContent='Select a conversation'; chatAvatar.textContent='?'; chatAvatar.style.background='#4f8cff'; chatStatus.textContent=''; return; }
+  chatName.textContent = c.name;
+  chatAvatar.style.background = c.color;
+  chatAvatar.textContent = c.name[0].toUpperCase();
+  chatStatus.textContent = c.phone;
+}
+
+/* =========================================================
+   ADD CONTACT MODAL — with Contact Picker + manual fallback
+   ========================================================= */
+function openAddContactModal() {
+  const supportsPicker = ('contacts' in navigator && 'ContactsManager' in window);
+
+  modalContent.innerHTML = `
+    <h2>＋ Add Contact</h2>
+    ${supportsPicker ? `<button class="btn primary" id="pickContactBtn" style="width:100%;margin-bottom:14px">📱 Pick from phone book</button>` : ''}
+    <label>Name</label>
+    <input type="text" id="cName" placeholder="e.g. Alice Chen">
+    <label>Phone number</label>
+    <input type="text" id="cPhone" placeholder="+1234567890">
+    <div class="modal-actions">
+      <button class="btn" id="cancelAdd">Cancel</button>
+      <button class="btn primary" id="saveContact">Save</button>
+    </div>`;
+  modalBg.classList.add('show');
+
+  $('#cancelAdd').onclick = ()=> modalBg.classList.remove('show');
+
+  if (supportsPicker) {
+    $('#pickContactBtn').onclick = async () => {
+      try {
+        const contacts = await navigator.contacts.select(['name','tel'], {multiple:false});
+        if (contacts.length) {
+          $('#cName').value = contacts[0].name?.[0] || '';
+          $('#cPhone').value = contacts[0].tel?.[0] || '';
+        }
+      } catch (err) {
+        // user cancelled or API failed — do nothing, manual entry remains
+        console.warn('Contact picker:', err);
+      }
+    };
+  }
+
+  $('#saveContact').onclick = async () => {
+    const name = $('#cName').value.trim();
+    const phone = $('#cPhone').value.trim();
+    if (!name || !phone) return alert('Name and phone are required');
+    try {
+      const c = await api('/api/contacts', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name, phone })
+      });
+      modalBg.classList.remove('show');
+      currentContact = c.id;
+      renderContacts(); renderMessages(); setChatHead(c);
+    } catch (e) { alert(e.message); }
+  };
+}
+
+/* =========================================================
+   CHAT
+   ========================================================= */
+function renderMessages() {
+  const c = STATE.contacts.find(x => x.id === currentContact);
+  if (c) setChatHead(c);
+  else { msgList.innerHTML = `<div class="empty"><div class="big">💬</div><div>Add a contact to start</div></div>`; return; }
+
+  const msgs = STATE.messages.filter(m => m.contactId === currentContact);
+  if (!msgs.length) { msgList.innerHTML = `<div class="empty"><div class="big">💬</div><div>No messages yet — say hi!</div></div>`; return; }
+
+  msgList.innerHTML='';
+  msgs.forEach(m => {
+    const cc = STATE.contacts.find(x => x.id === m.contactId);
+    const isMe = m.from === 'me';
+    const who = isMe ? 'You' : (cc?.name[0].toUpperCase() || '?');
+    const color = isMe ? '#4f8cff' : (cc?.color || '#888');
+    const el = document.createElement('div');
+    el.className = 'msg ' + (isMe?'me':'them');
+    el.innerHTML = `
+      <div class="avatar" style="background:${color};width:28px;height:28px;font-size:11px">${who}</div>
+      <div>
+        <div class="bubble">${esc(m.text)}
+          ${m.file?`<div class="file-chip">${fileIcon(m.file)} <a href="${m.file.url}" target="_blank">${esc(m.file.name)}</a></div>`:''}
+        </div>
+        <div class="time" style="text-align:${isMe?'right':'left'}">${timeAgo(m.ts)}</div>
+      </div>`;
+    msgList.appendChild(el);
+  });
+  msgList.scrollTop = msgList.scrollHeight;
+}
+
+async function sendMessage(textOverride, fileOverride) {
+  const text = (textOverride || msgInput.value).trim();
+  if (!text || !currentContact) return;
+  try {
+    await api('/api/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ contactId: currentContact, text, file: fileOverride||null, from:'me' })
+    });
+    if (!textOverride) { msgInput.value=''; msgInput.style.height='auto'; }
+  } catch (e) { alert('Send failed: ' + e.message); }
+}
+
+$('#sendBtn').onclick = () => sendMessage();
+msgInput.addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } });
+msgInput.addEventListener('input', () => { msgInput.style.height='auto'; msgInput.style.height = Math.min(msgInput.scrollHeight,120)+'px'; });
+
+$('#attachBtn').onclick = () => {
+  if (!STATE.files.length) return alert('No files yet.');
+  modalContent.innerHTML = `<h2>📎 Attach</h2><select id="attachSelect">${STATE.files.map(f=>`<option value="${f.id}">${fileIcon(f)} ${esc(f.name)}</option>`).join('')}</select><div class="modal-actions"><button class="btn" id="ac">Cancel</button><button class="btn primary" id="ao">Attach</button></div>`;
+  modalBg.classList.add('show');
+  $('#ac').onclick = ()=> modalBg.classList.remove('show');
+  $('#ao').onclick = ()=>{ const f = STATE.files.find(x=>x.id===$('#attachSelect').value); if(f) sendMessage(`📎 ${f.name}`,{name:f.name,size:f.size,type:f.type,url:f.url}); modalBg.classList.remove('show'); };
+};
+
+function updateBadge() {
+  const total = Object.values(unread).reduce((a,b)=>a+b,0);
+  const b = $('#navBadge');
+  b.textContent = total;
+  b.style.display = total ? 'inline-block' : 'none';
+}
+
+/* =========================================================
+   VIEW + SEARCH + BOOT
+   ========================================================= */
+function switchView(name) {
+  $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  $('#view-'+name).classList.add('active');
+  if (name==='chat') { if(currentContact){ unread[currentContact]=0; } renderContacts(); renderMessages(); }
+}
+$$('.nav-btn').forEach(btn => btn.onclick = ()=> switchView(btn.dataset.view));
+
+$('#searchInput').addEventListener('input', () => {
+  if($('.nav-btn.active').dataset.view==='files') renderFiles();
+  else renderContacts();
+});
+
+/* ---------- Add Contact button in topbar ---------- */
+const topbar = document.querySelector('.topbar');
+const addContactBtn = document.createElement('button');
+addContactBtn.className = 'btn';
+addContactBtn.id = 'addContactBtn';
+addContactBtn.textContent = '＋ Contact';
+topbar.insertBefore(addContactBtn, topbar.querySelector('#newFolderBtn'));
+addContactBtn.onclick = openAddContactModal;
+
+/* ---------- boot ---------- */
+(function boot() {
+  connectWS();
+})();
+</script>
+</body>
+</html>
