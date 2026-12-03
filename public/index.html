@@ -22,11 +22,8 @@
   .login-box input:focus { border-color: var(--accent); }
   .login-box button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px; transition: 0.2s; }
   .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
-  .btn-primary:hover { filter: brightness(1.1); }
   .btn-google { background: #fff; color: #333; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .btn-google:hover { background: #eee; }
   .btn-text { background: none; color: var(--muted); font-size: 12px; font-weight: normal; margin-top: 5px; }
-  .btn-text:hover { color: var(--txt); }
   .error { color: var(--danger); font-size: 12px; margin-top: 10px; display: none; background: rgba(231,76,60,0.1); padding: 8px; border-radius: 6px; }
 
   /* ---------- MAIN APP ---------- */
@@ -38,9 +35,9 @@
   
   .sidebar .spacer { flex: 1; }
   .user-badge { background: var(--panel2); border-radius: 10px; padding: 12px; font-size: 12px; color: var(--muted); text-align: center; border: 1px solid var(--line); }
-  .user-badge b { display: block; color: var(--txt); margin-bottom: 8px; word-break: break-all; font-size: 13px; }
-  .user-badge button { background: rgba(231,76,60,0.15); color: var(--danger); border: 1px solid rgba(231,76,60,0.3); padding: 8px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; width: 100%; font-weight: 600; transition: 0.2s; }
-  .user-badge button:hover { background: var(--danger); color: #fff; }
+  .user-badge b { display: block; color: var(--txt); margin-bottom: 8px; font-size: 15px; }
+  .user-badge i { font-size: 10px; display: block; margin-bottom: 8px; word-break: break-all; }
+  .user-badge button { background: rgba(231,76,60,0.15); color: var(--danger); border: 1px solid rgba(231,76,60,0.3); padding: 8px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; width: 100%; font-weight: 600; }
 
   .main { display: flex; flex-direction: column; overflow: hidden; }
   .topbar { height: 64px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--panel); flex-shrink: 0; }
@@ -48,10 +45,16 @@
   .topbar input:focus { border-color: var(--accent); background: var(--bg); }
 
   .chat-layout { display: grid; grid-template-columns: 300px 1fr; height: 100%; overflow: hidden; }
+  
+  /* Recent Chats Sidebar */
   .contacts { border-right: 1px solid var(--line); overflow-y: auto; background: var(--panel); }
+  .contact { display: flex; gap: 12px; padding: 16px; cursor: pointer; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.03); transition: 0.2s; }
+  .contact:hover { background: var(--panel2); }
+  .contact.active { background: rgba(79,140,255,0.1); border-left: 3px solid var(--accent); }
   
   .chat { display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
   .chat-head { padding: 16px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; background: var(--panel); flex-shrink: 0; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff; background: var(--accent); flex-shrink: 0; }
   .msgs { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
   .msg { max-width: 75%; display: flex; gap: 10px; align-items: flex-end; }
   .msg .bubble { padding: 12px 16px; border-radius: 16px; font-size: 14px; background: var(--panel2); border: 1px solid var(--line); word-break: break-word; line-height: 1.4; }
@@ -62,19 +65,13 @@
   .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
 
   .composer { border-top: 1px solid var(--line); padding: 14px 20px; display: flex; gap: 12px; background: var(--panel); align-items: flex-end; flex-shrink: 0; }
-  .composer textarea { flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--txt); border-radius: 14px; padding: 12px 16px; font-size: 14px; resize: none; outline: none; max-height: 120px; min-height: 48px; line-height: 1.4; transition: 0.2s; }
-  .composer textarea:focus { border-color: var(--accent); }
+  .composer textarea { flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--txt); border-radius: 14px; padding: 12px 16px; font-size: 14px; resize: none; outline: none; max-height: 120px; min-height: 48px; line-height: 1.4; }
   
-  .btn { background: var(--panel2); border: 1px solid var(--line); color: var(--txt); padding: 10px 16px; border-radius: 12px; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-weight: 600; }
-  .btn:hover { background: #252a35; }
+  .btn { background: var(--panel2); border: 1px solid var(--line); color: var(--txt); padding: 10px 16px; border-radius: 12px; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
   .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: white; }
-  .btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.primary:disabled { opacity: 0.5; }
   .btn-icon { padding: 12px; border-radius: 50%; font-size: 18px; }
-
   .empty { text-align: center; padding: 60px 20px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 
   @media(max-width: 800px) {
     #app { grid-template-columns: 1fr; }
@@ -93,10 +90,12 @@
     <h1>DeepWork</h1>
     <p id="login-subtitle">Sign in to access your private messages</p>
     
-    <!-- Login / Signup Forms -->
     <div id="auth-forms">
-      <input type="email" id="auth-email" placeholder="Email address (e.g. name@gmail.com)" autocomplete="email">
+      <input type="email" id="auth-email" placeholder="Email address" autocomplete="email">
       <input type="password" id="auth-pass" placeholder="Password (min 6 chars)" autocomplete="current-password">
+      
+      <!-- NEW USERNAME FIELD (Only shows on signup) -->
+      <input type="text" id="auth-username" placeholder="Choose a username (e.g. john_doe)" style="display:none;" autocomplete="off">
       
       <button class="btn-primary" id="btn-login">Log In</button>
       <button class="btn-primary" id="btn-signup" style="background:var(--panel2); border:1px solid var(--line)">Create Account</button>
@@ -111,10 +110,9 @@
       </button>
     </div>
 
-    <!-- Email Verification Screen -->
     <div id="verify-screen" style="display:none;">
       <div style="font-size:40px; margin-bottom:15px;">✉️</div>
-      <p style="margin-bottom:20px;">We sent a verification link to <b id="verify-email" style="color:var(--txt)"></b>. Please check your inbox and click the link to activate your account.</p>
+      <p style="margin-bottom:20px;">We sent a verification link to <b id="verify-email" style="color:var(--txt)"></b>. Please check your inbox and click the link.</p>
       <button class="btn-primary" id="btn-check-verify">I have verified my email</button>
       <button class="btn-text" id="btn-logout-verify">Log out</button>
     </div>
@@ -132,39 +130,37 @@
     </div>
     <div class="spacer"></div>
     <div class="user-badge">
-      <b id="user-email">user@email.com</b>
+      <b id="user-username">@username</b>
+      <i id="user-email">email@domain.com</i>
       <button id="btn-logout">Log Out</button>
     </div>
   </aside>
 
   <main class="main">
     <div class="topbar">
-      <input type="text" id="searchInput" placeholder="Search a user by email to chat...">
+      <input type="text" id="searchInput" placeholder="Search @username to chat...">
     </div>
 
     <section class="view active" id="view-chat">
       <div class="chat-layout">
-        <!-- Sidebar for Contacts -->
+        <!-- Recent Chats List -->
         <div class="contacts" id="contactList">
-          <div class="empty">
-            <div style="font-size:40px">🔍</div>
-            <div>Search an email above<br>to start a private chat</div>
-          </div>
+          <div class="empty"><div>Search a @username above to start</div></div>
         </div>
         
         <!-- Chat Area -->
         <div class="chat">
           <div class="chat-head" id="chatHead" style="display:none">
             <div class="avatar" id="chatAvatar">?</div>
-            <div><h3 id="chatName" style="font-size:15px">User Email</h3><p style="font-size:11px;color:var(--ok)">End-to-End (Firebase)</p></div>
+            <div><h3 id="chatName" style="font-size:15px">@username</h3><p style="font-size:11px;color:var(--ok)">Active</p></div>
           </div>
           
           <div class="msgs" id="msgList">
-            <div class="empty"><div style="font-size:50px;margin-bottom:10px">💬</div><div>No chat selected.<br>Search for a user's email above.</div></div>
+            <div class="empty"><div style="font-size:50px;margin-bottom:10px">💬</div><div>No chat selected.</div></div>
           </div>
 
           <div class="composer" id="composer" style="display:none">
-            <button class="btn btn-icon" id="attachBtn" title="Attach Image">📷</button>
+            <button class="btn btn-icon" id="attachBtn">📷</button>
             <input type="file" id="filePicker" accept="image/*" hidden>
             <textarea id="msgInput" rows="1" placeholder="Type a message..."></textarea>
             <button class="btn primary" id="sendBtn">Send</button>
@@ -184,7 +180,7 @@
     sendEmailVerification, sendPasswordResetEmail 
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { 
-    getFirestore, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp 
+    getFirestore, doc, setDoc, getDoc, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp 
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -215,12 +211,19 @@
   const msgInput = document.getElementById('msgInput');
   const composer = document.getElementById('composer');
   const sendBtn = document.getElementById('sendBtn');
+  
+  const authUsernameInput = document.getElementById('auth-username');
+  const btnLogin = document.getElementById('btn-login');
+  const btnSignup = document.getElementById('btn-signup');
 
   let currentUser = null;
+  let currentUsername = null;
   let selectedChatUser = null;
+  let selectedChatUsername = null;
   let unsubscribeMessages = null;
+  let recentChats = [];
 
-  const getChatId = (email1, email2) => [email1, email2].sort().join('_');
+  const getChatId = (uid1, uid2) => [uid1, uid2].sort().join('_');
 
   function showError(msg) {
     authError.textContent = msg.replace('Firebase: ', '');
@@ -228,32 +231,63 @@
     setTimeout(() => { authError.style.display = 'none'; }, 5000);
   }
 
-  // --- AUTHENTICATION FLOW ---
-  document.getElementById('btn-login').onclick = async () => {
+  // Toggle Username field for Signup vs Login
+  btnLogin.onclick = () => {
+    if (authUsernameInput.style.display === 'block') {
+      authUsernameInput.style.display = 'none';
+      document.getElementById('login-subtitle').textContent = "Sign in to access your private messages";
+    } else {
+      login();
+    }
+  };
+
+  btnSignup.onclick = () => {
+    if (authUsernameInput.style.display === 'none') {
+      authUsernameInput.style.display = 'block';
+      document.getElementById('login-subtitle').textContent = "Create your unique username";
+      return;
+    }
+    signup();
+  };
+
+  async function login() {
     const email = document.getElementById('auth-email').value.trim();
     const pass = document.getElementById('auth-pass').value;
     if(!email || !pass) return showError("Please fill in all fields");
     try { await signInWithEmailAndPassword(auth, email, pass); } 
     catch (e) { showError(e.message); }
-  };
+  }
 
-  document.getElementById('btn-signup').onclick = async () => {
+  async function signup() {
     const email = document.getElementById('auth-email').value.trim();
     const pass = document.getElementById('auth-pass').value;
+    const username = authUsernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    
     if(!email || pass.length < 6) return showError("Password must be at least 6 characters");
-    try { 
+    if(username.length < 3) return showError("Username must be at least 3 characters (a-z, 0-9, _)");
+
+    try {
+      // 1. Check if username is taken
+      const usernameDoc = await getDoc(doc(db, "usernames", username));
+      if (usernameDoc.exists()) return showError("Username is already taken!");
+
+      // 2. Create Auth Account
       const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-      // Send REAL email verification
+      
+      // 3. Save Username to Database
+      await setDoc(doc(db, "usernames", username), { email: email, uid: userCredential.user.uid });
+      await setDoc(doc(db, "users", userCredential.user.uid), { username: username, email: email });
+
       await sendEmailVerification(userCredential.user);
     } catch (e) { showError(e.message); }
-  };
+  }
 
   document.getElementById('btn-forgot').onclick = async () => {
     const email = document.getElementById('auth-email').value.trim();
-    if(!email) return showError("Enter your email address above first, then click Forgot Password.");
+    if(!email) return showError("Enter your email above first.");
     try {
       await sendPasswordResetEmail(auth, email);
-      showError("Password reset email sent! Check your inbox.");
+      showError("Reset email sent! Check your inbox.");
       authError.style.color = "var(--ok)";
       authError.style.background = "rgba(46, 204, 113, 0.1)";
     } catch (e) { showError(e.message); }
@@ -272,7 +306,7 @@
     if (auth.currentUser) {
       auth.currentUser.reload().then(() => {
         if (auth.currentUser.emailVerified) {
-          onAuthStateChanged(auth, auth.currentUser); // Trigger UI update
+          window.location.reload();
         } else {
           showError("Email not verified yet. Check your inbox.");
         }
@@ -280,169 +314,188 @@
     }
   };
 
-  // Listen to login state changes
-  onAuthStateChanged(auth, (user) => {
+  // Listen to Auth State
+  onAuthStateChanged(auth, async (user) => {
     if (user) {
-      // 1. Check if they signed up with Email and haven't verified
       if (user.providerData[0].providerId === 'password' && !user.emailVerified) {
         loginScreen.style.display = 'grid';
         appScreen.style.display = 'none';
         authForms.style.display = 'none';
         verifyScreen.style.display = 'block';
         document.getElementById('verify-email').textContent = user.email;
-        currentUser = null;
         return;
       }
 
-      // 2. User is fully verified
       currentUser = user;
+      
+      // Fetch the username from database
+      const userDoc = await getDoc(doc(db, "users", user.uid));
+      if (userDoc.exists()) {
+        currentUsername = userDoc.data().username;
+      } else {
+        // Fallback if they used Google Sign In and don't have a username yet
+        currentUsername = user.email.split('@')[0]; 
+      }
+
       loginScreen.style.display = 'none';
       appScreen.style.display = 'grid';
-      
-      // Reset login forms for next time
       authForms.style.display = 'block';
       verifyScreen.style.display = 'none';
       
+      document.getElementById('user-username').textContent = '@' + currentUsername;
       document.getElementById('user-email').textContent = user.email;
       
-      msgList.innerHTML = `<div class="empty"><div style="font-size:50px;margin-bottom:10px">💬</div><div>Search for a user's email above.</div></div>`;
-      chatHead.style.display = 'none';
-      composer.style.display = 'none';
-      selectedChatUser = null;
+      loadRecentChats();
     } else {
       currentUser = null;
+      currentUsername = null;
       loginScreen.style.display = 'grid';
       appScreen.style.display = 'none';
-      authForms.style.display = 'block';
-      verifyScreen.style.display = 'none';
       if (unsubscribeMessages) unsubscribeMessages();
     }
   });
 
-  // --- CHAT LOGIC ---
-  searchInput.addEventListener('keypress', (e) => {
+  // --- RECENT CHATS SIDEBAR ---
+  function loadRecentChats() {
+    const q = query(collection(db, "users", currentUser.uid, "recentChats"), orderBy("timestamp", "desc"));
+    onSnapshot(q, (snapshot) => {
+      recentChats = [];
+      contactList.innerHTML = '';
+      if (snapshot.empty) {
+        contactList.innerHTML = `<div class="empty"><div>Search a @username above</div></div>`;
+      }
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        recentChats.push(data);
+        
+        const el = document.createElement('div');
+        el.className = `contact ${selectedChatUser === data.uid ? 'active' : ''}`;
+        el.innerHTML = `
+          <div class="avatar" style="background:#7c5cff">${data.username[0].toUpperCase()}</div>
+          <div class="info">
+            <div class="n" style="font-weight:600;font-size:14px">@${data.username}</div>
+          </div>`;
+        el.onclick = () => openChat(data.uid, data.username);
+        contactList.appendChild(el);
+      });
+    });
+  }
+
+  // --- SEARCH BY USERNAME ---
+  searchInput.addEventListener('keypress', async (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const targetEmail = searchInput.value.trim().toLowerCase();
-      
-      if (!targetEmail) return;
-      if (targetEmail === currentUser.email) return alert("You cannot chat with yourself!");
-      if (!targetEmail.includes('@')) return alert("Please enter a valid email address.");
+      const targetUsername = searchInput.value.trim().toLowerCase().replace('@', '');
+      if (!targetUsername) return;
+      if (targetUsername === currentUsername) return alert("You cannot chat with yourself!");
 
-      selectedChatUser = targetEmail;
+      try {
+        // Look up username in the database
+        const usernameDoc = await getDoc(doc(db, "usernames", targetUsername));
+        if (usernameDoc.exists()) {
+          const targetUid = usernameDoc.data().uid;
+          openChat(targetUid, targetUsername);
+          
+          // Save to recent chats list
+          await setDoc(doc(db, "users", currentUser.uid, "recentChats", targetUid), {
+            uid: targetUid, username: targetUsername, timestamp: serverTimestamp()
+          });
+        } else {
+          alert("User @" + targetUsername + " not found!");
+        }
+      } catch (err) {
+        alert("Error finding user.");
+      }
       searchInput.value = '';
-      
-      chatName.textContent = targetEmail;
-      chatAvatar.textContent = targetEmail[0].toUpperCase();
-      chatHead.style.display = 'flex';
-      composer.style.display = 'flex';
-      msgList.innerHTML = '';
-      
-      loadMessages(targetEmail);
       searchInput.blur();
     }
   });
 
-  function loadMessages(targetEmail) {
-    if (unsubscribeMessages) unsubscribeMessages();
+  // --- OPEN CHAT ---
+  function openChat(targetUid, targetUsername) {
+    selectedChatUser = targetUid;
+    selectedChatUsername = targetUsername;
+    
+    chatName.textContent = '@' + targetUsername;
+    chatAvatar.textContent = targetUsername[0].toUpperCase();
+    chatHead.style.display = 'flex';
+    composer.style.display = 'flex';
+    msgList.innerHTML = '';
+    
+    loadMessages(targetUid);
+    loadRecentChats(); // refresh active state
+  }
 
-    const chatId = getChatId(currentUser.email, targetEmail);
+  function loadMessages(targetUid) {
+    if (unsubscribeMessages) unsubscribeMessages();
+    const chatId = getChatId(currentUser.uid, targetUid);
     const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
 
     unsubscribeMessages = onSnapshot(q, (snapshot) => {
       msgList.innerHTML = '';
-      if (snapshot.empty) {
-        msgList.innerHTML = `<div class="empty">No messages yet. Say hi! 👋</div>`;
-      }
+      if (snapshot.empty) msgList.innerHTML = `<div class="empty">No messages yet. Say hi! 👋</div>`;
 
       snapshot.forEach((doc) => {
         const m = doc.data();
-        const isMe = m.sender === currentUser.email;
-        const timeString = m.createdAt ? new Date(m.createdAt.seconds * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Sending...';
+        const isMe = m.senderId === currentUser.uid;
+        const timeString = m.createdAt ? new Date(m.createdAt.seconds * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
         
         const el = document.createElement('div');
         el.className = `msg ${isMe ? 'me' : 'them'}`;
         el.innerHTML = `
           <div class="avatar" style="width:28px;height:28px;font-size:12px;background:${isMe ? '#4f8cff' : '#7c5cff'}">
-            ${m.sender[0].toUpperCase()}
+            ${isMe ? currentUsername[0].toUpperCase() : selectedChatUsername[0].toUpperCase()}
           </div>
           <div>
             <div class="bubble">
               ${m.text ? `<span>${escapeHTML(m.text)}</span>` : ''}
-              ${m.image ? `<img src="${m.image}" alt="attachment">` : ''}
+              ${m.image ? `<img src="${m.image}">` : ''}
             </div>
             <div class="time" style="text-align:${isMe?'right':'left'}">${timeString}</div>
           </div>`;
         msgList.appendChild(el);
       });
       msgList.scrollTop = msgList.scrollHeight;
-    }, (error) => {
-      console.error("Firestore Error:", error);
-      alert("Failed to load messages. Check Firestore rules.");
     });
   }
 
   async function sendMessage(text, imageBase64 = null) {
-    if (!selectedChatUser) return;
-    if (!text && !imageBase64) return;
-
+    if (!selectedChatUser || (!text && !imageBase64)) return;
     sendBtn.disabled = true;
-    const chatId = getChatId(currentUser.email, selectedChatUser);
+    const chatId = getChatId(currentUser.uid, selectedChatUser);
     
     try {
       await addDoc(collection(db, "chats", chatId, "messages"), {
-        sender: currentUser.email,
+        senderId: currentUser.uid,
         text: text || '',
         image: imageBase64,
         createdAt: serverTimestamp()
       });
       msgInput.value = '';
       msgInput.style.height = 'auto';
-    } catch (e) {
-      console.error(e);
-      alert("Failed to send message.");
-    } finally {
-      sendBtn.disabled = false;
-    }
+    } catch (e) { console.error(e); } 
+    finally { sendBtn.disabled = false; }
   }
 
   sendBtn.onclick = () => sendMessage(msgInput.value.trim());
-  
   msgInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage(msgInput.value.trim());
-    }
-  });
-
-  msgInput.addEventListener('input', () => {
-    msgInput.style.height = 'auto';
-    msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(msgInput.value.trim()); }
   });
 
   // --- IMAGE UPLOAD ---
   const filePicker = document.getElementById('filePicker');
   document.getElementById('attachBtn').onclick = () => filePicker.click();
-  
   filePicker.onchange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return alert("Image too large. Max 5MB.");
-
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 800;
-        const scale = MAX_WIDTH / img.width;
-        canvas.width = MAX_WIDTH;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        
-        const base64 = canvas.toDataURL('image/jpeg', 0.6);
-        sendMessage('', base64);
+        canvas.width = 800; canvas.height = img.height * (800 / img.width);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        sendMessage('', canvas.toDataURL('image/jpeg', 0.6));
       };
       img.src = ev.target.result;
     };
@@ -451,9 +504,7 @@
   };
 
   function escapeHTML(str) {
-    return str.replace(/[&<>'"]/g, tag => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-    }[tag]));
+    return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
   }
 </script>
 </body>
